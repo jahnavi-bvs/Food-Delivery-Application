@@ -1,0 +1,92 @@
+/* ===== Foodify brand logo ===== */
+.logo { display: inline-flex; align-items: center; line-height: 0; }
+.logo-img { height: 50px; width: auto; display: block; }
+.site-header .logo-img { height: 58px; }
+.logo-sm .logo-img { height: 40px; }
+.logo-lg .logo-img { height: 72px; }
+.logo-img-dark { display: none; }
+[data-theme="dark"] .logo-img-light, .logo-on-dark .logo-img-light { display: none; }
+[data-theme="dark"] .logo-img-dark, .logo-on-dark .logo-img-dark { display: block; }
+.site-footer .logo-img { height: 66px; }
+.admin-brand .logo-img { height: 48px; }
+.auth-visual .logo-img { height: 72px; }
+.auth-logo-mobile .logo-img { height: 64px; }
+@media (max-width: 860px) { .site-header .logo-img { height: 46px; } }
+
+/* Theme menu + segmented control */
+.theme-toggle { position: relative; }
+.theme-menu { width: 200px; }
+.theme-menu .theme-check { margin-left: auto; color: var(--primary); }
+.admin-topbar-right { display: flex; align-items: center; gap: 10px; }
+.segmented { display: inline-flex; padding: 4px; gap: 4px; border-radius: 12px; background: var(--soft); border: 1px solid var(--line); }
+.segmented button { display: inline-flex; align-items: center; gap: 7px; height: 36px; padding: 0 14px; border-radius: 9px; font-weight: 700; font-size: 14px; color: var(--ink-2); transition: background .2s, color .2s, box-shadow .2s; }
+.segmented button:hover { color: var(--ink); }
+.segmented button.active { background: var(--surface); color: var(--primary); box-shadow: var(--shadow-sm); }
+.appearance-card { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-top: 18px; }
+.appearance-card p { font-size: 13.5px; }
+
+/* Smooth colour transition when switching theme */
+body, .site-header, .card, .food-card, .rest-hero-card, .dropdown, .modal, .admin-topbar, .filter-panel {
+  transition: background-color .25s ease, border-color .25s ease, color .25s ease;
+}
+
+/* ===== Dark theme ===== */
+[data-theme="dark"] {
+  --primary: #f0662f;
+  --primary-600: #ff7a45;
+  --primary-50: rgba(240, 102, 47, .14);
+  --primary-100: rgba(240, 102, 47, .3);
+  --ink: #f6eee9;
+  --ink-2: #d7c9c1;
+  --muted: #a6968d;
+  --line: #342a25;
+  --line-2: #47392f;
+  --bg: #120e0c;
+  --surface: #1c1613;
+  --soft: #261e1a;
+  --green: #22a06b;
+  --green-50: rgba(34, 160, 107, .16);
+  --amber: #f0a640;
+  --amber-50: rgba(240, 166, 64, .14);
+  --red: #ff6f5e;
+  --red-50: rgba(255, 111, 94, .14);
+  --blue: #7aa7ff;
+  --blue-50: rgba(122, 167, 255, .14);
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, .4);
+  --shadow: 0 8px 24px rgba(0, 0, 0, .45);
+  --shadow-lg: 0 20px 50px rgba(0, 0, 0, .6);
+}
+
+[data-theme="dark"] .site-header { background: rgba(18, 14, 12, .88); }
+[data-theme="dark"] .site-header.scrolled { box-shadow: 0 4px 20px rgba(0, 0, 0, .4); }
+[data-theme="dark"] .hero { background: radial-gradient(1100px 480px at 85% -10%, rgba(240, 102, 47, .2) 0%, transparent 60%), linear-gradient(180deg, #1a1210 0%, var(--bg) 100%); }
+[data-theme="dark"] .hero-collage figure { border-color: var(--surface); }
+[data-theme="dark"] .hero-collage figcaption,
+[data-theme="dark"] .chip-overlay { background: rgba(28, 22, 19, .9); color: var(--ink); }
+[data-theme="dark"] .table tbody tr:hover { background: var(--soft); }
+[data-theme="dark"] .admin-shell { background: var(--bg); }
+[data-theme="dark"] .admin-sidebar, [data-theme="dark"] .site-footer { background: #0c0908; border-right-color: var(--line); }
+[data-theme="dark"] .skeleton { background: linear-gradient(90deg, #221b17 25%, #2c231e 50%, #221b17 75%); background-size: 200% 100%; }
+
+/* Elements that used ink as a background need inverted text */
+[data-theme="dark"] .chip.active, [data-theme="dark"] .step.active { background: var(--ink); color: #1a1310; border-color: var(--ink); }
+[data-theme="dark"] .toast { background: #2b221d; border: 1px solid var(--line-2); }
+[data-theme="dark"] .toast-error { background: #4a1712; }
+
+[data-theme="dark"] .veg-mark { background: var(--surface); }
+[data-theme="dark"] .veg-mark.is-veg { color: #2ec76b; border-color: #2ec76b; }
+[data-theme="dark"] .veg-mark.is-nonveg { color: #ff6a4d; border-color: #ff6a4d; }
+[data-theme="dark"] .add-pill { background: var(--surface); color: #34d08a; border-color: var(--line-2); box-shadow: 0 3px 10px rgba(0, 0, 0, .45); }
+[data-theme="dark"] .add-pill:hover:not(:disabled) { background: var(--soft); }
+[data-theme="dark"] .add-pill.is-stepper { background: var(--green); color: #fff; border-color: var(--green); }
+[data-theme="dark"] .add-pill:disabled { background: var(--soft); color: var(--muted); }
+[data-theme="dark"] .address-option.selected .radio-dot { box-shadow: inset 0 0 0 4px var(--surface); }
+[data-theme="dark"] .payment-amount { background: linear-gradient(120deg, rgba(240, 102, 47, .16), rgba(245, 165, 36, .1)); }
+[data-theme="dark"] .order-card-actions { border-top-color: var(--line); }
+[data-theme="dark"] .alert-info { color: #a9c6ff; }
+[data-theme="dark"] .alert-warning { color: #f5c272; }
+[data-theme="dark"] .rest-rating.is-new, [data-theme="dark"] .rating-pill.new { background: var(--soft); color: var(--muted); }
+[data-theme="dark"] .btn-light { background: #fff; color: #c8431a; }
+[data-theme="dark"] .cart-bar { box-shadow: 0 14px 34px rgba(0, 0, 0, .55); }
+[data-theme="dark"] .modal-backdrop { background: rgba(0, 0, 0, .65); }
+[data-theme="dark"] img { color: var(--muted); }
