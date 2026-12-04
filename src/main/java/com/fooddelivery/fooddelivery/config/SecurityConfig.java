@@ -2,11 +2,13 @@ package com.fooddelivery.fooddelivery.config;
 
 import com.fooddelivery.fooddelivery.security.JwtFilter;
 import jakarta.servlet.http.HttpServletResponse;
+
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpMethod;
 import org.springframework.http.MediaType;
+
 import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.http.SessionCreationPolicy;
@@ -28,12 +30,15 @@ import java.util.List;
 public class SecurityConfig {
 
     private final JwtFilter jwtFilter;
-
     private final List<String> allowedOrigins;
 
-    public SecurityConfig(JwtFilter jwtFilter,
-                          @Value("${app.cors.allowed-origins:http://localhost:5173}") String allowedOrigins) {
+    public SecurityConfig(
+            JwtFilter jwtFilter,
+            @Value("${app.cors.allowed-origins:http://localhost:5173}")
+            String allowedOrigins) {
+
         this.jwtFilter = jwtFilter;
+
         this.allowedOrigins = Arrays.stream(allowedOrigins.split(","))
                 .map(String::trim)
                 .filter(origin -> !origin.isEmpty())
@@ -41,30 +46,29 @@ public class SecurityConfig {
     }
 
     @Bean
-    public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
+    public SecurityFilterChain securityFilterChain(HttpSecurity http)
+            throws Exception {
 
         http
                 .csrf(csrf -> csrf.disable())
 
-                // Enable CORS
-                .cors(cors -> cors.configurationSource(corsConfigurationSource()))
+                .cors(cors ->
+                        cors.configurationSource(corsConfigurationSource()))
 
-                // JWT is stateless - never create an HTTP session
                 .sessionManagement(session ->
-                        session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
+                        session.sessionCreationPolicy(
+                                SessionCreationPolicy.STATELESS))
 
                 .authorizeHttpRequests(auth -> auth
 
-                        // CORS preflight
-                        .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
+                        .requestMatchers(HttpMethod.OPTIONS, "/**")
+                        .permitAll()
 
-                        // Authentication APIs
                         .requestMatchers(
                                 "/api/auth/register",
                                 "/api/auth/login"
                         ).permitAll()
 
-                        // Public catalogue browsing (read-only)
                         .requestMatchers(
                                 HttpMethod.GET,
                                 "/api/foods/**",
@@ -74,39 +78,60 @@ public class SecurityConfig {
                                 "/api/reviews/summary"
                         ).permitAll()
 
-                        // Admin APIs
-                        .requestMatchers("/api/admin/**").hasRole("ADMIN")
+                        .requestMatchers("/api/admin/**")
+                        .hasRole("ADMIN")
 
-                        // Restaurant / Category / Food management - ADMIN only
-                        .requestMatchers(HttpMethod.POST,
-                                "/api/restaurants/**", "/api/categories/**", "/api/foods/**"
+                        .requestMatchers(
+                                HttpMethod.POST,
+                                "/api/restaurants/**",
+                                "/api/categories/**",
+                                "/api/foods/**"
                         ).hasRole("ADMIN")
 
-                        .requestMatchers(HttpMethod.PUT,
-                                "/api/restaurants/**", "/api/categories/**", "/api/foods/**"
+                        .requestMatchers(
+                                HttpMethod.PUT,
+                                "/api/restaurants/**",
+                                "/api/categories/**",
+                                "/api/foods/**"
                         ).hasRole("ADMIN")
 
-                        .requestMatchers(HttpMethod.DELETE,
-                                "/api/restaurants/**", "/api/categories/**", "/api/foods/**"
+                        .requestMatchers(
+                                HttpMethod.DELETE,
+                                "/api/restaurants/**",
+                                "/api/categories/**",
+                                "/api/foods/**"
                         ).hasRole("ADMIN")
 
-                        // All other APIs require authentication
                         .anyRequest().authenticated()
                 )
 
                 .exceptionHandling(ex -> ex
-                        // Not logged in / invalid token -> 401
-                        .authenticationEntryPoint((request, response, authException) -> {
-                            Object jwtError = request.getAttribute("jwt_error");
-                            writeJson(response, HttpServletResponse.SC_UNAUTHORIZED,
-                                    jwtError != null
-                                            ? jwtError.toString()
-                                            : "Authentication required. Please sign in.");
-                        })
-                        // Logged in but wrong role -> 403
-                        .accessDeniedHandler((request, response, accessDeniedException) ->
-                                writeJson(response, HttpServletResponse.SC_FORBIDDEN,
-                                        "You do not have permission to perform this action"))
+
+                        .authenticationEntryPoint(
+                                (request, response, authException) -> {
+
+                                    Object jwtError =
+                                            request.getAttribute("jwt_error");
+
+                                    writeJson(
+                                            response,
+                                            HttpServletResponse.SC_UNAUTHORIZED,
+                                            jwtError != null
+                                                    ? jwtError.toString()
+                                                    : "Authentication required. Please sign in."
+                                    );
+                                }
+                        )
+
+                        .accessDeniedHandler(
+                                (request, response, accessDeniedException) ->
+
+                                        writeJson(
+                                                response,
+                                                HttpServletResponse.SC_FORBIDDEN,
+                                                "You do not have permission to perform this action"
+                                        )
+                        )
                 )
 
                 .formLogin(form -> form.disable())
@@ -120,12 +145,23 @@ public class SecurityConfig {
         return http.build();
     }
 
-    private static void writeJson(HttpServletResponse response, int status, String message) throws IOException {
+    private static void writeJson(
+            HttpServletResponse response,
+            int status,
+            String message) throws IOException {
+
         response.setStatus(status);
         response.setContentType(MediaType.APPLICATION_JSON_VALUE);
         response.setCharacterEncoding("UTF-8");
-        String safeMessage = message.replace("\\", "\\\\").replace("\"", "\\\"");
-        response.getWriter().write("{\"status\":" + status + ",\"message\":\"" + safeMessage + "\"}");
+
+        String safeMessage = message
+                .replace("\\", "\\\\")
+                .replace("\"", "\\\"");
+
+        response.getWriter().write(
+                "{\"status\":" + status +
+                        ",\"message\":\"" + safeMessage + "\"}"
+        );
     }
 
     @Bean
@@ -146,20 +182,20 @@ public class SecurityConfig {
         );
 
         configuration.setAllowedHeaders(
-                List.of("Authorization", "Content-Type", "Accept")
+                List.of(
+                        "Authorization",
+                        "Content-Type",
+                        "Accept"
+                )
         );
 
         configuration.setAllowCredentials(true);
-
         configuration.setMaxAge(3600L);
 
         UrlBasedCorsConfigurationSource source =
                 new UrlBasedCorsConfigurationSource();
 
-        source.registerCorsConfiguration(
-                "/**",
-                configuration
-        );
+        source.registerCorsConfiguration("/**", configuration);
 
         return source;
     }

@@ -14,7 +14,7 @@ import java.util.Optional;
 
 public interface CartItemRepository extends JpaRepository<CartItem, Long> {
 
-    Optional<CartItem> findByCartAndFood(Cart cart, Food food);
+    Optional<CartItem> findByCartAndFood(Cart cart, Food food);  //checks whether item exists and duplicates it
 
     List<CartItem> findByCartOrderByIdAsc(Cart cart);
 

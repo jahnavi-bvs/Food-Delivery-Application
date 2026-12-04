@@ -40,3 +40,6 @@ frontend/dist/
 secrets.properties
 food-delivery-frontend/**/node_modules/
 food-delivery-frontend/**/dist/
+
+# Local database certificates
+certificates/

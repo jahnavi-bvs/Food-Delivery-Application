@@ -15,6 +15,7 @@ public interface FoodRepository
     // Phase 11.2 - Filter food by category
     List<Food> findByCategoryId(Long categoryId);
 
+    //before deleting a category , check if any item exsists.
     boolean existsByCategoryId(Long categoryId);
 
     boolean existsByRestaurantId(Long restaurantId);
