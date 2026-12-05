@@ -1,3 +1,4 @@
+
 package com.fooddelivery.fooddelivery.service;
 
 import com.fooddelivery.fooddelivery.entity.Address;
@@ -75,19 +76,21 @@ public class OrderService {
                         new ResourceNotFoundException("Address not found"));
 
         // Make sure address belongs to logged-in user
-        if (address.getUser() == null || !address.getUser().getId().equals(user.getId())) {
+        if (address.getUser() == null ||
+                !address.getUser().getId().equals(user.getId())) {
+
             throw new ForbiddenException(
                     "Address does not belong to this user");
         }
 
-        // Find and lock cart - a second concurrent checkout waits here and
-        // then finds the cart already empty, so no duplicate order is created
-        Cart cart = cartRepository.findByUserForUpdate(user)
+        // Lock cart using TiDB-compatible native SQL
+        Cart cart = cartRepository.findByUserForUpdate(user.getId())
                 .orElseThrow(() ->
                         new BadRequestException("Cart is empty"));
 
-        // Get cart items
-        List<CartItem> cartItems = cartItemRepository.findByCartForUpdate(cart);
+        // Lock cart items using TiDB-compatible native SQL
+        List<CartItem> cartItems =
+                cartItemRepository.findByCartForUpdate(cart.getId());
 
         // Check empty cart
         if (cartItems.isEmpty()) {
@@ -105,9 +108,12 @@ public class OrderService {
                                 " is no longer available. Please remove it from your cart.");
             }
 
-            if (food.getRestaurant() != null && !food.getRestaurant().isActive()) {
+            if (food.getRestaurant() != null &&
+                    !food.getRestaurant().isActive()) {
+
                 throw new BadRequestException(
-                        food.getRestaurant().getName() + " is not accepting orders right now.");
+                        food.getRestaurant().getName() +
+                                " is not accepting orders right now.");
             }
         }
 
@@ -124,13 +130,15 @@ public class OrderService {
 
         for (CartItem cartItem : cartItems) {
 
-            BigDecimal itemTotal = BigDecimal.valueOf(cartItem.getFood().getPrice())
-                    .multiply(BigDecimal.valueOf(cartItem.getQuantity()));
+            BigDecimal itemTotal =
+                    BigDecimal.valueOf(cartItem.getFood().getPrice())
+                            .multiply(BigDecimal.valueOf(cartItem.getQuantity()));
 
             totalAmount = totalAmount.add(itemTotal);
         }
 
-        order.setTotalAmount(totalAmount.setScale(2, RoundingMode.HALF_UP).doubleValue());
+        order.setTotalAmount(
+                totalAmount.setScale(2, RoundingMode.HALF_UP).doubleValue());
 
         // Save order
         Order savedOrder = orderRepository.save(order);
@@ -164,7 +172,8 @@ public class OrderService {
 
         User user = findUser(email);
 
-        return withPaymentStatus(orderRepository.findByUserIdOrderByOrderDateDesc(user.getId()));
+        return withPaymentStatus(
+                orderRepository.findByUserIdOrderByOrderDateDesc(user.getId()));
     }
 
     // VIEW MY ORDER BY ID
@@ -188,21 +197,26 @@ public class OrderService {
     // ---------------- ADMIN ----------------
 
     public List<Order> getAllOrders() {
-        return withPaymentStatus(orderRepository.findAllByOrderByOrderDateDesc());
+        return withPaymentStatus(
+                orderRepository.findAllByOrderByOrderDateDesc());
     }
 
     public Order getOrderForAdmin(Long orderId) {
+
         Order order = orderRepository.findById(orderId)
-                .orElseThrow(() -> new ResourceNotFoundException("Order not found"));
+                .orElseThrow(() ->
+                        new ResourceNotFoundException("Order not found"));
+
         return withPaymentStatus(order);
     }
 
-    // Admin status update - CONFIRMED is only allowed once a verified payment exists
+    // Admin status update
     @Transactional
     public Order updateStatusAsAdmin(Long orderId, String status) {
 
         Order order = orderRepository.findByIdForUpdate(orderId)
-                .orElseThrow(() -> new ResourceNotFoundException("Order not found"));
+                .orElseThrow(() ->
+                        new ResourceNotFoundException("Order not found"));
 
         // Validate order status
         if (!STATUS_PLACED.equals(status) &&
@@ -230,13 +244,15 @@ public class OrderService {
         return withPaymentStatus(orderRepository.save(order));
     }
 
-    // ---------------- helpers ----------------
+    // ---------------- HELPERS ----------------
 
     private Order withPaymentStatus(Order order) {
+
         order.setPaymentStatus(
                 paymentRepository.findByOrderId(order.getId())
                         .map(Payment::getPaymentStatus)
                         .orElse("PENDING"));
+
         return order;
     }
 
@@ -247,7 +263,8 @@ public class OrderService {
         }
 
         Map<Long, String> statusByOrder = paymentRepository
-                .findByOrderIds(orders.stream().map(Order::getId).toList())
+                .findByOrderIds(
+                        orders.stream().map(Order::getId).toList())
                 .stream()
                 .collect(Collectors.toMap(
                         p -> p.getOrder().getId(),
@@ -255,12 +272,14 @@ public class OrderService {
                         (a, b) -> a));
 
         orders.forEach(order ->
-                order.setPaymentStatus(statusByOrder.getOrDefault(order.getId(), "PENDING")));
+                order.setPaymentStatus(
+                        statusByOrder.getOrDefault(order.getId(), "PENDING")));
 
         return orders;
     }
 
     private User findUser(String email) {
+
         return userRepository.findByEmail(email)
                 .orElseThrow(() ->
                         new ResourceNotFoundException("User not found"));
